@@ -21,11 +21,11 @@ func generateRandomElements(size int) []int {
 		return []int{}
 
 	}
-	rand.Seed(time.Now().UnixNano())
+	rand.NewSource(time.Now().Unix())
 	data := make([]int, size)
 
 	for i := 0; i < size; i++ {
-		data[i] = rand.Intn(100)
+		data[i] = rand.Intn(math.MaxInt32)
 	}
 	return data
 }
@@ -33,9 +33,7 @@ func generateRandomElements(size int) []int {
 // maximum returns the maximum number of elements.
 func maximum(data []int) int {
 	// ваш код здесь
-	if data == nil {
-		return 0
-	}
+
 	if len(data) == 0 {
 		return 0
 	}
@@ -51,20 +49,17 @@ func maximum(data []int) int {
 // maxChunks returns the maximum number of elements in a chunks.
 func maxChunks(data []int) int {
 	// ваш код здесь
-	if data == nil {
-		return 0
-	}
+
 	if len(data) == 0 {
 		return 0
 	}
 
 	// Создаем канал для результатов и WaitGroup
-	resultChan := make(chan int, CHUNKS)
-	var wg sync.WaitGroup
-	wg.Add(CHUNKS)
 
 	chunkSize := len(data) / CHUNKS
 	maxValues := make([]int, CHUNKS)
+	var wg sync.WaitGroup
+	wg.Add(CHUNKS)
 
 	// Запускаем горутины для каждой части
 	for i := 0; i < CHUNKS; i++ {
@@ -79,28 +74,22 @@ func maxChunks(data []int) int {
 		// Запускаем горутину
 		go func(start, end int) {
 			defer wg.Done()
-			resultChan <- maximum(data[start:end])
+			maxValues[i] = maximum(data[start:end])
 		}(start, end)
 	}
-
-	// Собираем результаты из канала
-	for i := 0; i < CHUNKS; i++ {
-		maxValues[i] = <-resultChan
-	}
-	close(resultChan)
 
 	// Ждем завершения всех горутин
 	wg.Wait()
 
 	// Находим максимум среди максимумов
-	finalMax := math.MinInt
+	maximum := math.MinInt
 	for _, max := range maxValues {
-		if max > finalMax {
-			finalMax = max
+		if max > maximum {
+			maximum = max
 		}
 	}
 
-	return finalMax
+	return maximum
 }
 
 func main() {
