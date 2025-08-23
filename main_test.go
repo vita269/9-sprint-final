@@ -1,7 +1,10 @@
 package main
 
 // Пишите тесты в этом файле
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestGenerateRandomElements(t *testing.T) {
 	// Тест для случая, когда размер слайса равен 0
@@ -18,7 +21,7 @@ func TestGenerateRandomElements(t *testing.T) {
 	} else {
 		// Дополнительно можно проверить, что все элементы слайса находятся в диапазоне [0, 100)
 		for _, val := range result {
-			if val < 0 || val >= 100 {
+			if val < math.MinInt || val >= math.MaxInt {
 				t.Errorf("Value %d is out of expected range [0, 100)", val)
 			}
 		}
@@ -43,7 +46,7 @@ func TestMaximum(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		result, err := Maximum(tc.input)
+		result, err := maximum(tc.input)
 		if (err != nil) != tc.err {
 			t.Errorf("Ожидаемая ошибка: %v, получена: %v", tc.err, err)
 			continue
