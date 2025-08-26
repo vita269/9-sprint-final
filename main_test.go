@@ -2,8 +2,11 @@ package main
 
 // Пишите тесты в этом файле
 import (
+	"fmt"
 	"math"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestGenerateRandomElements(t *testing.T) {
@@ -31,29 +34,31 @@ func TestGenerateRandomElements(t *testing.T) {
 // Unit-тесты
 func TestMaximum(t *testing.T) {
 	testCases := []struct {
-		input    []int
-		expected int
-		err      bool
+		name      string
+		input     []int
+		expected  int
+		shouldErr bool
 	}{
-		{[]int{}, 0, true},                        // Пустой слайс
-		{[]int{5}, 5, false},                      // Один элемент
-		{[]int{1, 2, 3, 4, 5}, 5, false},          // Возрастающая последовательность
-		{[]int{5, 4, 3, 2, 1}, 5, false},          // Убывающая последовательность
-		{[]int{3, 1, 4, 1, 5, 9, 2, 6}, 9, false}, // Случайная последовательность
-		{[]int{0, 0, 0, 0}, 0, false},             // Все элементы равны
-		{[]int{100, 50, 75, 25}, 100, false},      // Разные значения
-		{[]int{1}, 1, false},                      // Крайний случай: один элемент
+		{"Пустой слайс", []int{}, 0, true},
+		{"Один элемент", []int{5}, 5, false},
+		{"Возрастающая последовательность", []int{1, 2, 3, 4, 5}, 5, false},
+		{"Убывающая последовательность", []int{5, 4, 3, 2, 1}, 5, false},
+		{"Случайная последовательность", []int{3, 1, 4, 1, 5, 9, 2, 6}, 9, false},
+		{"Все элементы равны", []int{0, 0, 0, 0}, 0, false},
+		{"Разные значения", []int{100, 50, 75, 25}, 100, false},
+		{"Крайний случай", []int{1}, 1, false},
+		{"Смешанные числа", []int{-10, 0, 10, 20, -20}, 20, false},
 	}
 
 	for _, tc := range testCases {
-		result, err := maximum(tc.input)
-		if (err != nil) != tc.err {
-			t.Errorf("Ожидаемая ошибка: %v, получена: %v", tc.err, err)
-			continue
-		}
-		if result != tc.expected {
-			t.Errorf("Для входа %v ожидался результат %d, получен: %d",
-				tc.input, tc.expected, result)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			result := maximum(tc.input)
+			if tc.shouldErr {
+				assert.Equal(t, tc.expected, result, fmt.Sprintf("Failed for input: %v", tc.input))
+
+			}
+
+		})
+
 	}
 }

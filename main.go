@@ -31,11 +31,11 @@ func generateRandomElements(size int) []int {
 }
 
 // maximum returns the maximum number of elements.
-func maximum(data []int) (int, error) {
+func maximum(data []int) int {
 	// ваш код здесь
 
 	if len(data) == 0 {
-		return 0, fmt.Errorf("слайс пуст")
+		return 0
 	}
 	max := data[0]
 	for _, num := range data {
@@ -43,7 +43,7 @@ func maximum(data []int) (int, error) {
 			max = num
 		}
 	}
-	return max, nil
+	return max
 }
 
 // maxChunks returns the maximum number of elements in a chunks.
@@ -74,10 +74,8 @@ func maxChunks(data []int) int {
 		// Запускаем горутину
 		go func(start, end int) {
 			defer wg.Done()
-			maxVal, err := maximum(data[start:end])
-			if err != nil {
-				fmt.Println("Ошибка при поиске максимума:", err)
-			}
+			maxVal := maximum(data[start:end])
+
 			maxValues[i] = maxVal
 		}(start, end)
 	}
@@ -87,7 +85,7 @@ func maxChunks(data []int) int {
 
 	// Находим максимум среди максимумов
 	maximum := math.MinInt
-	for _, max := range maxValues {
+	for max := range maximum {
 		if max > maximum {
 			maximum = max
 		}
@@ -104,11 +102,8 @@ func main() {
 	fmt.Println("Ищем максимальное значение в один поток")
 	// ваш код здесь
 	start := time.Now()
-	max, err := maximum(data)
-	if err != nil {
-		fmt.Println("Ошибка:", err)
-		return
-	}
+	max := maximum(data)
+
 	elapsed := time.Since(start).Milliseconds()
 
 	fmt.Printf("Максимальное значение элемента: %d\nВремя поиска: %d ms\n", max, elapsed)
